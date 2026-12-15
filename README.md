@@ -25,6 +25,14 @@
 
 碎碎念和对话使用 dsh-pet 自带的模型功能，角色人设写在 `fanxuner-config.json` 的 `whisperPrompt`。自动碎碎念和余额查询默认关闭。需要自动碎碎念时，请先在宿主或独立版里配置模型，再打开这只桌宠的碎碎念开关。睡眠提示和六档工作状态使用预设台词，工作状态联动需要 DSH 宿主。
 
+## 重新导出动画
+
+要调整循环次数或末帧停留时间，请[下载开发素材包（9.6 MB）](https://raw.githubusercontent.com/ZZZZzzzzac/dsh-pet-fanxuner/main/dev/FanXuner-Dev-a606acd.zip)。用 Git 克隆仓库后也可以在 `dev/` 下找到它。
+
+1. 完整解压开发包，安装 Python 3.10 或更高版本和 FFmpeg，确认命令行能运行 `ffmpeg` 和 `ffprobe`。
+2. 编辑 `timing.json`。每个动作的 `loops` 是播放总次数，`holdSeconds` 是最后一帧额外停留的秒数。
+3. 在解压目录运行 `python build.py`。脚本用 `source/` 里的 49 段单轮透明动画生成 `FanXuner-dsh-pet.zip`。
+
 ## 来源
 
 角色和美术来自《酒鬼女神的酒诡》Digital Artbook，台词参考游戏中文文本。角色包为非官方作品，角色与素材版权归原权利人所有。
