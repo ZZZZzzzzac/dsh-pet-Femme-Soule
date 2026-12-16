@@ -1,14 +1,14 @@
-# Femme-Soule（梵·醺儿） · dsh-pet 角色包
+# 梵·醺儿 · dsh-pet 角色包
 
-<img src="pet/Femme-Soule-avatar.webp" alt="Femme-Soule" width="180">
+<img src="pet/Femme-Soule-avatar.webp" alt="梵·醺儿" width="180">
 
-《酒鬼女神的酒诡》的 Femme-Soule（梵·醺儿）桌宠，适用于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 0.4.14。可搭配 DSH 插件或上游提供的[独立版](https://github.com/PC2005-cloud/dsh-pet/releases/tag/v0.4.14)使用。
+《酒鬼女神的酒诡》的梵·醺儿（Femme Soule）桌宠，适用于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 0.4.14。可搭配 DSH 插件或上游提供的[独立版](https://github.com/PC2005-cloud/dsh-pet/releases/tag/v0.4.14)使用。
 
 ## 安装
 
 1. 安装并启动一次 dsh-pet，随后退出。
 2. 解压角色包，将里面的 `pet` 文件夹合并到下表对应的目录。通过 GitHub 的 **Code → Download ZIP** 下载时，先进入解压后的仓库目录。
-3. 重新启动 dsh-pet。在设置的宠物列表里找到「Femme-Soule」。默认显示在桌面右下角，原来的宠物可以在设置里单独隐藏。
+3. 重新启动 dsh-pet。在设置的宠物列表里找到「梵·醺儿」。默认显示在桌面右下角，原来的宠物可以在设置里单独隐藏。
 
 | 使用方式 | 要放入 `pet` 的目录 |
 | --- | --- |
