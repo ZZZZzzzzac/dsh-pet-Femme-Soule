@@ -6,18 +6,21 @@
 
 ## 安装
 
-1. 安装并启动一次 dsh-pet，随后退出。
-2. 解压角色包，将里面的 `pet` 文件夹合并到下表对应的目录。通过 GitHub 的 **Code → Download ZIP** 下载时，先进入解压后的仓库目录。
-3. 重新启动 dsh-pet。在设置的宠物列表里找到「梵·醺儿」。默认显示在桌面右下角，原来的宠物可以在设置里单独隐藏。
+[下载完整角色包 ZIP](https://github.com/ZZZZzzzzac/dsh-pet-Femme-Soule/archive/refs/heads/main.zip)。解压后打开包含 `pet` 文件夹的目录。
 
-| 使用方式 | 要放入 `pet` 的目录 |
+1. 启动一次 dsh-pet 后退出，在下表中找到对应的数据目录。
+2. 将整个 `pet` 文件夹合并到数据目录。角色配置、头像和 56 段透明动画都在这个文件夹里。
+3. 首次安装时，如果想让桌面只显示梵·醺儿，可将 [main-config.jsonc](main-config.jsonc) 一起复制到数据目录，与 `pet` 文件夹并列。它会隐藏内置宠物，关闭内置宠物的余额查询、碎碎念和工作状态联动。已有 `main-config.jsonc` 或 `main-config.json` 的用户请保留自己的主配置，在设置里隐藏内置宠物即可。
+4. 重新启动 dsh-pet，梵·醺儿会出现在桌面右下角。
+
+| 使用方式 | 数据目录 |
 | --- | --- |
 | Windows 默认位置 | `%USERPROFILE%\.dsh\dsh-pet\` |
 | Linux 或 macOS 默认位置 | `~/.dsh/dsh-pet/` |
 | 自定义 DSH 主目录 | `$DSH_HOME/dsh-pet/` |
 | 独立版已选择把配置保存在程序目录 | 程序目录下的 `data/` |
 
-安装后，`pet/Femme-Soule-config.json`、`pet/Femme-Soule-avatar.webp` 和 `pet/Femme-Soule-animation/` 应在同一级。若已有同名角色包，更新前可备份自己调整过的配置。
+[梵·醺儿的角色配置](pet/Femme-Soule-config.json) 保存显示大小与位置、人设、台词、动作分组及权重。更新角色包前，请先备份自己修改过的同名配置。
 
 ## 动作和台词
 

@@ -1,0 +1,12 @@
+{
+  "pets": [
+    {
+      "id": "main",
+      "name": "蓝毛小女仆",
+      "display": "none",
+      "balanceEnabled": false,
+      "whisperEnabled": false,
+      "workStatusEnabled": false
+    }
+  ]
+}
