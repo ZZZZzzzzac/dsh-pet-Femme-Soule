@@ -1,70 +1,197 @@
-> 请购买《酒鬼女神的酒诡》原版，支持游戏与创作者：[Steam 页面](https://store.steampowered.com/app/4150720/)
+<div align="center">
 
-# 梵·醺儿 · dsh-pet 角色包
+<img src="pet/Femme-Soule-avatar.webp" alt="梵·醺儿 Femme Soule" width="200">
 
-<img src="pet/Femme-Soule-avatar.webp" alt="梵·醺儿" width="180">
+# 梵·醺儿 · Femme Soule
 
-《酒鬼女神的酒诡》的梵·醺儿（Femme Soule）桌宠，适用于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 0.4.14。可搭配 DSH 插件或上游提供的[独立版](https://github.com/PC2005-cloud/dsh-pet/releases/tag/v0.4.14)使用。
+*《酒鬼女神的酒诡》万魔殿酒魔 · dsh-pet 桌面宠物角色包*
 
-<!-- 预览 GIF 由 WebM 转出；点击图片可打开仓库中的原 WebM。 -->
-<p align="center">
-  <a href="pet/Femme-Soule-animation/Standby_A02_微笑.webm"><img src="extras/readme/Standby_A02_微笑.gif" width="140" alt="微笑"></a>
-  <a href="pet/Femme-Soule-animation/Cheers_C1_高举酒杯.webm"><img src="extras/readme/Cheers_C1_高举酒杯.gif" width="140" alt="高举酒杯"></a>
-  <a href="pet/Femme-Soule-animation/Proposal_B_坏笑.webm"><img src="extras/readme/Proposal_B_坏笑.gif" width="140" alt="坏笑"></a>
-  <a href="pet/Femme-Soule-animation/Result_C_喝高晃悠.webm"><img src="extras/readme/Result_C_喝高晃悠.gif" width="140" alt="喝高晃悠"></a>
-</p>
+[![Steam 原版](https://img.shields.io/badge/Steam-%E9%85%92%E9%AC%BC%E5%A5%B3%E7%A5%9E%E7%9A%84%E9%85%92%E8%AF%A1-1b2838?style=flat-square&logo=steam&logoColor=white)](https://store.steampowered.com/app/4150720/)
+[![dsh-pet](https://img.shields.io/badge/dsh--pet-v0.4.14-e06c88?style=flat-square)](https://github.com/PC2005-cloud/dsh-pet)
+[![动画素材](https://img.shields.io/badge/%E9%80%8F%E6%98%8E%20WebM-56%20%E6%AE%B5-7a5195?style=flat-square)](#%E5%8A%A8%E4%BD%9C%E4%B8%8E%E5%8F%B0%E8%AF%8D%E8%AF%B4%E6%98%8E)
+[![工作状态台词](https://img.shields.io/badge/%E5%B7%A5%E4%BD%9C%E7%8A%B6%E6%80%81%E5%8F%B0%E8%AF%8D-6%20%E6%A1%A3%20%C3%97%205%20%E5%8F%A5-c44569?style=flat-square)](#%E5%85%AD%E6%A1%A3%E5%B7%A5%E4%BD%9C%E7%8A%B6%E6%80%81%E8%81%94%E5%8A%A8)
 
-## 安装
+[**下载完整角色包 ZIP**](https://github.com/ZZZZzzzzac/dsh-pet-Femme-Soule/archive/refs/heads/main.zip) ·
+[**角色配置**](pet/Femme-Soule-config.json) ·
+[**单宠主配置**](main-config.jsonc) ·
+[**开发素材包**](dev/Femme-Soule-Dev.zip)
 
-[下载完整角色包 ZIP](https://github.com/ZZZZzzzzac/dsh-pet-Femme-Soule/archive/refs/heads/main.zip)。解压后打开包含 `pet` 文件夹的目录。
+</div>
 
-1. 启动一次 dsh-pet 后退出，在下表中找到对应的数据目录。
-2. 将整个 `pet` 文件夹合并到数据目录。角色配置、头像和 56 段透明动画都在这个文件夹里。
-3. 首次安装时，如果想让桌面只显示梵·醺儿，可将 [main-config.jsonc](main-config.jsonc) 一起复制到数据目录，与 `pet` 文件夹并列。它会隐藏内置宠物，关闭内置宠物的余额查询、碎碎念和工作状态联动。已有 `main-config.jsonc` 或 `main-config.json` 的用户请保留自己的主配置，在设置里隐藏内置宠物即可。
-4. 重新启动 dsh-pet，梵·醺儿会出现在桌面右下角。
+> [!NOTE]
+> 请购买《酒鬼女神的酒诡》原版支持游戏与创作者：[Steam 商店页面](https://store.steampowered.com/app/4150720/)。
+> 本角色包适用于 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) `0.4.14`，可搭配 DSH 插件或上游提供的[独立版](https://github.com/PC2005-cloud/dsh-pet/releases/tag/v0.4.14)使用。
 
-| 使用方式 | 数据目录 |
-| --- | --- |
+---
+
+## 日常待机与互动预览
+
+<sub>以下预览 GIF 由原透明 WebM 转出，点击任意图片可查看仓库中的高清原动画。</sub>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/Standby_A02_微笑.webm">
+        <img src="extras/readme/Standby_A02_微笑.gif" width="150" alt="微笑">
+      </a><br>
+      <sub><b>待机 · 微笑</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/Cheers_C1_高举酒杯.webm">
+        <img src="extras/readme/Cheers_C1_高举酒杯.gif" width="150" alt="高举酒杯">
+      </a><br>
+      <sub><b>点击 · 高举酒杯</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/Proposal_B_坏笑.webm">
+        <img src="extras/readme/Proposal_B_坏笑.gif" width="150" alt="坏笑">
+      </a><br>
+      <sub><b>点击 · 坏笑</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Standby_A07_好奇.webm">
+        <img src="extras/readme/Standby_A07_好奇.gif" width="150" alt="好奇">
+      </a><br>
+      <sub><b>待机 · 好奇</b></sub>
+    </td>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Result_C_喝高晃悠.webm">
+        <img src="extras/readme/Result_C_喝高晃悠.gif" width="150" alt="喝高晃悠">
+      </a><br>
+      <sub><b>拖拽 · 喝高晃悠</b></sub>
+    </td>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Standby_C05_摇滚比手势.webm">
+        <img src="extras/readme/Standby_C05_摇滚比手势.gif" width="150" alt="摇滚比手势">
+      </a><br>
+      <sub><b>互动 · 摇滚比手势</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 六档工作状态联动
+
+搭配 DSH 宿主使用时，梵·醺儿会根据当前执行状态自动切换对应动画池，并随机弹出贴合游戏原声人设的短句（每档 5 句，共 30 句）：
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/Result_A1_托腮发呆.webm">
+        <img src="extras/readme/Result_A1_托腮发呆.gif" width="140" alt="思考 · 托腮发呆">
+      </a><br>
+      <b>思考</b><br>
+      <sub>3 种托腮动作</sub><br>
+      <sub><i>「唔……选哪个比较好呢？」</i></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/Standby_B01_蹦跳.webm">
+        <img src="extras/readme/Standby_B01_蹦跳.gif" width="140" alt="干活 · 蹦跳">
+      </a><br>
+      <b>干活</b><br>
+      <sub>心满意足 / 炫耀 / 欢呼 / 喝高 / 蹦跳</sub><br>
+      <sub><i>「让你见识一下恶魔的真本事！」</i></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="pet/Femme-Soule-animation/ProposalAccepted_B_好耶.webm">
+        <img src="extras/readme/ProposalAccepted_B_好耶.gif" width="140" alt="出结果 · 好耶">
+      </a><br>
+      <b>出结果</b><br>
+      <sub>提议 / 接受提议 / 喝大了</sub><br>
+      <sub><i>「锵锵——！亲爱的，怎么样？」</i></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Standby_C06_抛酒杯.webm">
+        <img src="extras/readme/Standby_C06_抛酒杯.gif" width="140" alt="等确认 · 抛酒杯">
+      </a><br>
+      <b>等确认</b><br>
+      <sub>摇滚手势 / 抛酒杯 / 暗中观察</sub><br>
+      <sub><i>「来吧亲爱的，你可以先选哦」</i></sub>
+    </td>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Drink_A2_轻抿一口_爽喝.webm">
+        <img src="extras/readme/Drink_A2_轻抿一口_爽喝.gif" width="140" alt="完成 · 轻抿一口爽喝">
+      </a><br>
+      <b>完成</b><br>
+      <sub>轻抿 / 爽喝 / 一口闷 / 一口吞下</sub><br>
+      <sub><i>「搞定啦～干杯，敬亲爱的和我！」</i></sub>
+    </td>
+    <td align="center">
+      <a href="pet/Femme-Soule-animation/Puke_03_捂嘴.webm">
+        <img src="extras/readme/Puke_03_捂嘴.gif" width="140" alt="出错 · 捂嘴">
+      </a><br>
+      <b>出错</b><br>
+      <sub>弯腰 / 晕头转向 / 捂嘴 / 喝趴 / 僵住</sub><br>
+      <sub><i>「唔……不行了，感觉不太清醒了……」</i></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 快速安装
+
+1. [下载完整角色包 ZIP](https://github.com/ZZZZzzzzac/dsh-pet-Femme-Soule/archive/refs/heads/main.zip) 并解压，进入包含 `pet/` 的目录。
+2. 先启动一次 `dsh-pet` 再退出，确认下表对应的数据目录已生成。
+3. 将整个 `pet/` 文件夹合并到数据目录中（包含角色配置、头像和 56 段透明动画）。
+4. **（可选，仅限首次安装单宠）** 若希望桌面只显示梵·醺儿，可将 [main-config.jsonc](main-config.jsonc) 复制到数据目录与 `pet/` 并列，它会自动隐藏内置宠物并关闭其余额、碎碎念与工作状态联动。已有主配置的用户请保留原文件，在设置中手动隐藏内置宠物即可。
+5. 重新启动 `dsh-pet`，梵·醺儿会出现在桌面右下角。
+
+| 使用方式 | 数据目录位置 |
+| :--- | :--- |
 | Windows 默认位置 | `%USERPROFILE%\.dsh\dsh-pet\` |
-| Linux 或 macOS 默认位置 | `~/.dsh/dsh-pet/` |
+| Linux / macOS 默认位置 | `~/.dsh/dsh-pet/` |
 | 自定义 DSH 主目录 | `$DSH_HOME/dsh-pet/` |
-| 独立版已选择把配置保存在程序目录 | 程序目录下的 `data/` |
+| 独立版（配置保存在程序目录） | `<程序目录>/data/` |
 
-[梵·醺儿的角色配置](pet/Femme-Soule-config.json) 保存显示大小与位置、人设、台词、动作分组及权重。更新角色包前，请先备份自己修改过的同名配置。
+> [!TIP]
+> [pet/Femme-Soule-config.json](pet/Femme-Soule-config.json) 保存了显示尺寸、位置、人设、台词、动作分组与权重。更新角色包前，建议先备份自己修改过的同名文件。
 
-## 动作和台词
+---
 
-56 段透明 WebM 沿用画集编号，文件名形如 `Standby_A02_微笑.webm`。站立 A 的 16 段表情用于待机。左键点击时从 29 段回应中随机播放一段，包括站立 B、无聊和三档寡淡。拖拽时从 Q版变形、震惊、暗中观察、开心大笑、心满意足、欢呼雀跃和喝高晃悠中随机选取。右键动作菜单按待机、拖拽、点击回应、余额档位、碎碎念和工作状态分组，同一动作可用于多个场景。每段动画在导出时已按动作设好重复次数和末帧停留时长。右键可点播，也可使用原版的睡觉和唤醒功能。
+## 动作与台词说明
 
-<p align="center">
-  <a href="pet/Femme-Soule-animation/Drink_A2_轻抿一口_爽喝.webm"><img src="extras/readme/Drink_A2_轻抿一口_爽喝.gif" width="140" alt="轻抿一口·爽喝"></a>
-  <a href="pet/Femme-Soule-animation/Result_A1_托腮发呆.webm"><img src="extras/readme/Result_A1_托腮发呆.gif" width="140" alt="托腮发呆"></a>
-  <a href="pet/Femme-Soule-animation/ProposalAccepted_B_好耶.webm"><img src="extras/readme/ProposalAccepted_B_好耶.gif" width="140" alt="好耶"></a>
-  <a href="pet/Femme-Soule-animation/Puke_03_捂嘴.webm"><img src="extras/readme/Puke_03_捂嘴.gif" width="140" alt="捂嘴"></a>
-</p>
+### 56 段透明动画分组
 
-在有三档醉意的动作中，A、B、C 依次对应从低到高的醉意。Drink 和 Result 末尾的 1 表示寡淡，2 表示爽喝。第三档爽喝的结果沿用画集原名 Result_C。思考时随机播放三种托腮，出结果时播放提议或接受提议，成功时喝酒或爽喝，出错时播放醉酒动作。
+全部 56 段透明 WebM 沿用官方画集编号（如 `Standby_A02_微笑.webm`），导出时已按动作特性调好循环次数与末帧停留时长；右键菜单支持按分组点播，也兼容原版睡眠与唤醒功能。
 
-碎碎念和对话使用 dsh-pet 自带的模型功能，角色人设写在 `Femme-Soule-config.json` 的 `whisperPrompt`。自动碎碎念和余额查询默认关闭。需要自动碎碎念时，请先在宿主或独立版里配置模型，再打开这只桌宠的碎碎念开关。睡眠提示和六档工作状态使用预设台词，工作状态联动需要 DSH 宿主。
+| 触发场景 | 数量 | 内容概要 |
+| :--- | :---: | :--- |
+| 待机 (`idle`) | 16 | 站立 A 全部 16 段日常表情 |
+| 左键点击 (`clicks`) | 29 | 举杯、喝酒（含三档寡淡/爽喝）、提议、站立 B、无聊、病娇笑等 |
+| 拖拽 (`drag`) | 7 | Q版变形、震惊、暗中观察、开心大笑、心满意足、欢呼雀跃、喝高晃悠 |
+| 工作状态 (`workStatus`) | 6 档 | 思考 / 干活 / 出结果 / 等确认 / 完成 / 出错，按状态独立随机抽取 |
+| 余额 / 碎碎念 / 睡眠 | 多组 | 同一动作可复用于不同场景，睡眠含闭目入睡、暗中观察循环与眨眼唤醒 |
 
-## 可选：把点击音替换成「ダーリン」
+- **命名规则**：三档醉意动作中 `A / B / C` 依次对应醉意由低到高；`Drink` 与 `Result` 末尾的 `1` 表示寡淡、`2` 表示爽喝（第三档爽喝结果沿用画集原名 `Result_C`）。
 
-dsh-pet 0.4.14 的点击音不是可配置项：文件固定为 dsh-pet 包内的 `assets/sound/click-duck.wav`；`main-config.jsonc` 里只有全局的 `clickSoundEnabled` 开关（默认 `true`，没有按宠物单独的开关）。本仓库提供了截自游戏语音 `BATTLE_B-CHOICE_PHASE000_020` 开头的「ダーリン」的替换文件：[extras/click-sound/click-duck.wav](extras/click-sound/click-duck.wav)（0.77 秒，48 kHz 单声道 16-bit）。
+### 人设与台词机制
 
-<p align="center">
-  <a href="pet/Femme-Soule-animation/Standby_C06_抛酒杯.webm"><img src="extras/readme/Standby_C06_抛酒杯.gif" width="140" alt="抛酒杯"></a>
-  <a href="pet/Femme-Soule-animation/Standby_A07_好奇.webm"><img src="extras/readme/Standby_A07_好奇.gif" width="140" alt="好奇"></a>
-</p>
+- **碎碎念与对话**：角色人设写在 `Femme-Soule-config.json` 的 `whisperPrompt`。自动碎碎念与余额查询默认关闭；如需开启，请先在宿主或独立版中配置模型，再打开对应开关。
+- **睡眠与工作状态**：均采用预设短句台词（无需消耗模型额度）；其中六档工作状态联动需要搭配 DSH 宿主使用。
 
-部署角色包的 agent 按以下步骤替换：
+---
 
-1. 找到**已安装的 dsh-pet 包目录**（含 `package.json` 的目录），不是角色包数据目录 `~/.dsh/dsh-pet/`：
-   - DSH 插件：`$DSH_HOME/profiles/<profile>/node_modules/dsh-pet`；Windows 默认是 `%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-pet`
+## 进阶与自定义
+
+<details>
+<summary><b>🔊 可选：将点击音效替换为游戏原声「ダーリン」</b></summary>
+
+<br>
+
+`dsh-pet 0.4.14` 的点击音为固定包内资源 `assets/sound/click-duck.wav`（`main-config.jsonc` 仅提供全局 `clickSoundEnabled` 开关，默认 `true`）。本仓库附带了截自游戏语音 `BATTLE_B-CHOICE_PHASE000_020` 开头的替换音频：[extras/click-sound/click-duck.wav](extras/click-sound/click-duck.wav)（0.77 秒，48 kHz 单声道 16-bit）。
+
+1. 找到**已安装的 `dsh-pet` 包目录**（含 `package.json`，注意不是 `~/.dsh/dsh-pet/` 数据目录）：
+   - DSH 插件：`$DSH_HOME/profiles/<profile>/node_modules/dsh-pet`（Windows 默认为 `%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-pet`）
    - 独立版 npm 安装：`<dsh-pet 安装目录>/node_modules/dsh-pet`
-2. 备份并替换 `assets/sound/click-duck.wav`。先删除旧文件再复制，避免改到 pnpm 硬链接：
+2. 备份后**先删除再复制**，避免直接覆盖改写到 pnpm 硬链接：
 
-   Windows PowerShell：
-
+   **Windows PowerShell：**
    ```powershell
    $pkg = "C:\Users\<user>\.dsh\profiles\web\node_modules\dsh-pet"
    Copy-Item "$pkg\assets\sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav.bak"
@@ -72,8 +199,7 @@ dsh-pet 0.4.14 的点击音不是可配置项：文件固定为 dsh-pet 包内�
    Copy-Item "<本仓库>\extras\click-sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav"
    ```
 
-   Linux / macOS：
-
+   **Linux / macOS：**
    ```sh
    pkg="$HOME/.dsh/profiles/web/node_modules/dsh-pet"
    cp "$pkg/assets/sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav.bak"
@@ -81,27 +207,33 @@ dsh-pet 0.4.14 的点击音不是可配置项：文件固定为 dsh-pet 包内�
    cp "<本仓库>/extras/click-sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav"
    ```
 
-3. 确认用户数据目录的 `main-config.jsonc` 没有把 `clickSoundEnabled` 设为 `false`（默认 `true`，全局生效）。
-4. 重启 dsh-pet 宿主：DSH 插件模式重启对应 DSH profile 或重载 dsh-pet 插件；独立版重启 dsh-pet。
-5. `dsh-pet` 升级会覆盖这个文件，升级后重新执行第 2 步。
+3. 确认数据目录中的 `main-config.jsonc` 未将 `clickSoundEnabled` 设为 `false`，重启宿主或 `dsh-pet` 即可生效。
+4. 升级 `dsh-pet` 会还原默认音效，升级后重新执行第 2 步即可。
 
-素材 SHA-256：`0f7815c14f081fcfd9906b7ba9d7c4bb72a9e06af41c2781e36281fdb64a03f0`。请只在拥有游戏并有权使用的范围内使用。
+> 音频 SHA-256：`0f7815c14f081fcfd9906b7ba9d7c4bb72a9e06af41c2781e36281fdb64a03f0`。请仅在拥有原版游戏并有权使用的范围内使用。
 
-## 重新导出动画
+</details>
 
-要调整循环次数或末帧停留时间，请在仓库中下载 [开发素材包](dev/Femme-Soule-Dev.zip)。用 Git 克隆仓库后也可以在 dev 目录下找到它。
+<details>
+<summary><b>🛠️ 进阶：使用开发素材包自定义循环次数与停留时长</b></summary>
 
-<p align="center">
-  <a href="pet/Femme-Soule-animation/Standby_B01_蹦跳.webm"><img src="extras/readme/Standby_B01_蹦跳.gif" width="140" alt="蹦跳"></a>
-  <a href="pet/Femme-Soule-animation/Standby_C05_摇滚比手势.webm"><img src="extras/readme/Standby_C05_摇滚比手势.gif" width="140" alt="摇滚比手势"></a>
-</p>
+<br>
 
-1. 完整解压开发包，安装 Python 3.10 或更高版本和 FFmpeg，确认命令行能运行 `ffmpeg` 和 `ffprobe`。
-2. 编辑 `timing.json`。每个动作的 `loops` 是播放总次数，`holdSeconds` 是最后一帧额外停留的秒数。
-3. 在解压目录运行 `python build.py`。脚本用 `source/` 里的 56 段单轮透明动画生成 `Femme-Soule-dsh-pet.zip`。
+如果想自行调整每段动画的循环次数或末帧停留时间，可下载仓库中的 [开发素材包（dev/Femme-Soule-Dev.zip）](dev/Femme-Soule-Dev.zip) 重新构建：
 
-## 来源
+1. 完整解压开发包，并确认环境已安装 **Python 3.10+** 与 **FFmpeg**（命令行可执行 `ffmpeg` 和 `ffprobe`）。
+2. 编辑 `timing.json`：每个动作的 `loops` 为总播放次数，`holdSeconds` 为末帧额外停留秒数。
+3. 在解压目录运行：
+   ```sh
+   python build.py
+   ```
+   脚本会基于 `source/` 中的 56 段单轮透明动画重新生成 `Femme-Soule-dsh-pet.zip`。
 
-角色和美术来自《酒鬼女神的酒诡》Digital Artbook，台词参考游戏中文文本。角色包为非官方作品，角色与素材版权归原权利人所有。
+</details>
 
-桌宠运行程序由 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 提供。配置格式参见[上游角色包说明](https://github.com/PC2005-cloud/dsh-pet/blob/v0.4.14/CONFIG.md)。
+---
+
+## 版权与鸣谢
+
+- 角色形象与美术素材源自《酒鬼女神的酒诡》Digital Artbook，台词参考游戏中文文本。本角色包为非官方同人整理，角色与素材版权归原权利人所有。
+- 桌宠运行程序由 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 提供，详细配置字段参见[上游配置说明](https://github.com/PC2005-cloud/dsh-pet/blob/v0.4.14/CONFIG.md)。
