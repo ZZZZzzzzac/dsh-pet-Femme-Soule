@@ -30,6 +30,41 @@
 
 碎碎念和对话使用 dsh-pet 自带的模型功能，角色人设写在 `Femme-Soule-config.json` 的 `whisperPrompt`。自动碎碎念和余额查询默认关闭。需要自动碎碎念时，请先在宿主或独立版里配置模型，再打开这只桌宠的碎碎念开关。睡眠提示和六档工作状态使用预设台词，工作状态联动需要 DSH 宿主。
 
+## 可选：把点击音替换成「ダーリン」
+
+dsh-pet 0.4.14 的点击音不是可配置项：文件固定为 dsh-pet 包内的 `assets/sound/click-duck.wav`；`main-config.jsonc` 里只有全局的 `clickSoundEnabled` 开关（默认 `true`，没有按宠物单独的开关）。本仓库提供了截自游戏语音 `BATTLE_B-CHOICE_PHASE000_020` 开头的「ダーリン」的替换文件：[extras/click-sound/click-duck.wav](extras/click-sound/click-duck.wav)（0.77 秒，48 kHz 单声道 16-bit）。
+
+部署角色包的 agent 按以下步骤替换：
+
+1. 找到**已安装的 dsh-pet 包目录**（含 `package.json` 的目录），不是角色包数据目录 `~/.dsh/dsh-pet/`：
+   - DSH 插件：`$DSH_HOME/profiles/<profile>/node_modules/dsh-pet`；Windows 默认是 `%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-pet`
+   - 独立版 npm 安装：`<dsh-pet 安装目录>/node_modules/dsh-pet`
+2. 备份并替换 `assets/sound/click-duck.wav`。先删除旧文件再复制，避免改到 pnpm 硬链接：
+
+   Windows PowerShell：
+
+   ```powershell
+   $pkg = "C:\Users\<user>\.dsh\profiles\web\node_modules\dsh-pet"
+   Copy-Item "$pkg\assets\sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav.bak"
+   Remove-Item "$pkg\assets\sound\click-duck.wav"
+   Copy-Item "<本仓库>\extras\click-sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav"
+   ```
+
+   Linux / macOS：
+
+   ```sh
+   pkg="$HOME/.dsh/profiles/web/node_modules/dsh-pet"
+   cp "$pkg/assets/sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav.bak"
+   rm "$pkg/assets/sound/click-duck.wav"
+   cp "<本仓库>/extras/click-sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav"
+   ```
+
+3. 确认用户数据目录的 `main-config.jsonc` 没有把 `clickSoundEnabled` 设为 `false`（默认 `true`，全局生效）。
+4. 重启 dsh-pet 宿主：DSH 插件模式重启对应 DSH profile 或重载 dsh-pet 插件；独立版重启 dsh-pet。
+5. `dsh-pet` 升级会覆盖这个文件，升级后重新执行第 2 步。
+
+素材 SHA-256：`0f7815c14f081fcfd9906b7ba9d7c4bb72a9e06af41c2781e36281fdb64a03f0`。请只在拥有游戏并有权使用的范围内使用。
+
 ## 重新导出动画
 
 要调整循环次数或末帧停留时间，请在仓库中下载 [开发素材包](dev/Femme-Soule-Dev.zip)。用 Git 克隆仓库后也可以在 dev 目录下找到它。
