@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>梵·醺儿 点击音效试听与挑选</title>
+<style>
+  :root { --bg:#141318; --card:#1e1c24; --hover:#282530; --accent:#e88aa8; --text:#f2edf0; --muted:#9e95a3; --border:#2f2b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px 24px 56px; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+  h1 { margin:0; font-size:18px; font-weight:600; }
+  .ref-box { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px; font-size:13px; }
+  button { cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:8px; padding:6px 11px; font:inherit; }
+  button:hover { background:var(--hover); border-color:var(--accent); }
+  button.active { background:var(--accent); color:#141318; border-color:var(--accent); font-weight:600; }
+  button.primary { background:var(--accent); color:#141318; border-color:var(--accent); font-weight:600; }
+  button.primary:hover { filter:brightness(1.06); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .toolbar input { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 10px; min-width:210px; font:inherit; }
+  .cmd-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:16px; }
+  .cmd-bar code { flex:1; min-width:240px; font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#e6dbe2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toast { font-size:12px; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; cursor:pointer; transition:border-color .12s, background .12s; }
+  .card:hover { background:var(--hover); border-color:#5a4d68; }
+  .card.playing { border-color:var(--accent); background:#2b2130; }
+  .row-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .label { font-weight:600; color:var(--text); }
+  .meta { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  .id { font-family:ui-monospace,Consolas,monospace; font-size:11px; color:var(--muted); }
+  .line { font-size:12px; color:#cfc7d4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pick-btn { padding:2px 8px; font-size:13px; border-radius:6px; }
+  .pick-btn.on { color:#ffd166; border-color:#ffd166; }
+</style>
+</head>
+<body>
+<header>
+  <h1>梵·醺儿 点击音效试听与挑选</h1>
+  <div class="ref-box">
+    <span>单音版参考：<code>click-duck.wav</code> (0.77s)</span>
+    <button id="playCurrent">▶ 试听</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div id="tabs" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  <input id="search" type="search" placeholder="搜索 ID 或原台词...">
+</div>
+
+<div class="cmd-bar">
+  <code id="cmdPreview">node extras/click-sound/patch-click-sound.mjs</code>
+  <span class="toast" id="toast"></span>
+  <button id="selectVisible">勾选当前列表</button>
+  <button id="clearPicked">清空已选</button>
+  <button id="copyCmd" class="primary">复制替换命令</button>
+</div>
+
+<div class="grid" id="grid"></div>
+<audio id="player"></audio>
+
+<script>
+const ITEMS = [{"id": "BAR_TALK_PHASE000_020_000__take1", "src_id": "BAR_TALK_PHASE000_020_000", "rel": "clips/BAR_TALK_PHASE000_020_000__take1.wav", "cat": "multi", "label": "ダーリン。（连呼第1声）", "dur": 1.35, "rms_db": -20.3, "ja": "ダーリン。ダーリン。ダーリン。", "zh": "亲爱的，亲爱的，亲爱的。"}, {"id": "BAR_TALK_PHASE000_020_000__take2", "src_id": "BAR_TALK_PHASE000_020_000", "rel": "clips/BAR_TALK_PHASE000_020_000__take2.wav", "cat": "multi", "label": "ダーリン。（连呼第2声）", "dur": 1.37, "rms_db": -15.3, "ja": "ダーリン。ダーリン。ダーリン。", "zh": "亲爱的，亲爱的，亲爱的。"}, {"id": "BAR_TALK_PHASE000_020_000__take3", "src_id": "BAR_TALK_PHASE000_020_000", "rel": "clips/BAR_TALK_PHASE000_020_000__take3.wav", "cat": "multi", "label": "ダーリン。（连呼第3声）", "dur": 1.45, "rms_db": -15.8, "ja": "ダーリン。ダーリン。ダーリン。", "zh": "亲爱的，亲爱的，亲爱的。"}, {"id": "BAR_F_START010_PHASE000_030__take1", "src_id": "BAR_F_START010_PHASE000_030", "rel": "clips/BAR_F_START010_PHASE000_030__take1.wav", "cat": "multi", "label": "ダーリン。（连呼第1声）", "dur": 0.93, "rms_db": -17.9, "ja": "ダーリン。ダーリン。ダーリン。 早くあなたが――あなたの魂が、欲しいの。", "zh": "亲爱的，亲爱的，亲爱的。 好想快点得到你——得到你的灵魂呀。"}, {"id": "BAR_F_START010_PHASE000_030__take2", "src_id": "BAR_F_START010_PHASE000_030", "rel": "clips/BAR_F_START010_PHASE000_030__take2.wav", "cat": "multi", "label": "ダーリン。（连呼第2声）", "dur": 1.0, "rms_db": -11.3, "ja": "ダーリン。ダーリン。ダーリン。 早くあなたが――あなたの魂が、欲しいの。", "zh": "亲爱的，亲爱的，亲爱的。 好想快点得到你——得到你的灵魂呀。"}, {"id": "BAR_F_START010_PHASE000_030__take3", "src_id": "BAR_F_START010_PHASE000_030", "rel": "clips/BAR_F_START010_PHASE000_030__take3.wav", "cat": "multi", "label": "ダーリン。（连呼第3声）", "dur": 1.18, "rms_db": -12.8, "ja": "ダーリン。ダーリン。ダーリン。 早くあなたが――あなたの魂が、欲しいの。", "zh": "亲爱的，亲爱的，亲爱的。 好想快点得到你——得到你的灵魂呀。"}, {"id": "EVE_070_000__take1", "src_id": "EVE_070_000", "rel": "clips/EVE_070_000__take1.wav", "cat": "multi", "label": "ダーリン。（连呼第1声）", "dur": 1.14, "rms_db": -18.3, "ja": "ダーリン。ダーリン。ダーリン。ダーリン。ダーリン！ あなたはわたしが幸せにする。救ってあげる。だから。", "zh": "亲爱的，亲爱的，亲爱的，亲爱的，亲爱的！ 我会让你幸福的，我会拯救你的，所以。"}, {"id": "EVE_070_000__take2", "src_id": "EVE_070_000", "rel": "clips/EVE_070_000__take2.wav", "cat": "multi", "label": "ダーリン。（连呼第2声）", "dur": 1.15, "rms_db": -14.3, "ja": "ダーリン。ダーリン。ダーリン。ダーリン。ダーリン！ あなたはわたしが幸せにする。救ってあげる。だから。", "zh": "亲爱的，亲爱的，亲爱的，亲爱的，亲爱的！ 我会让你幸福的，我会拯救你的，所以。"}, {"id": "EVE_070_000__take3", "src_id": "EVE_070_000", "rel": "clips/EVE_070_000__take3.wav", "cat": "multi", "label": "ダーリン。（连呼第3声）", "dur": 0.96, "rms_db": -21.0, "ja": "ダーリン。ダーリン。ダーリン。ダーリン。ダーリン！ あなたはわたしが幸せにする。救ってあげる。だから。", "zh": "亲爱的，亲爱的，亲爱的，亲爱的，亲爱的！ 我会让你幸福的，我会拯救你的，所以。"}, {"id": "EVE_070_000__take4", "src_id": "EVE_070_000", "rel": "clips/EVE_070_000__take4.wav", "cat": "multi", "label": "ダーリン。（连呼第4声）", "dur": 1.3, "rms_db": -15.3, "ja": "ダーリン。ダーリン。ダーリン。ダーリン。ダーリン！ あなたはわたしが幸せにする。救ってあげる。だから。", "zh": "亲爱的，亲爱的，亲爱的，亲爱的，亲爱的！ 我会让你幸福的，我会拯救你的，所以。"}, {"id": "EVE_070_000__take5", "src_id": "EVE_070_000", "rel": "clips/EVE_070_000__take5.wav", "cat": "multi", "label": "ダーリン！（连呼第5声・感叹）", "dur": 1.24, "rms_db": -13.0, "ja": "ダーリン。ダーリン。ダーリン。ダーリン。ダーリン！ あなたはわたしが幸せにする。救ってあげる。だから。", "zh": "亲爱的，亲爱的，亲爱的，亲爱的，亲爱的！ 我会让你幸福的，我会拯救你的，所以。"}, {"id": "BAR_TALK_PHASE010_110_000__take1", "src_id": "BAR_TALK_PHASE010_110_000", "rel": "clips/BAR_TALK_PHASE010_110_000__take1.wav", "cat": "multi", "label": "ダーリン。（喜欢干杯 第1声）", "dur": 0.87, "rms_db": -21.3, "ja": "ダーリン。わたしは乾杯が好き。 ダーリン。わたしは乾杯が大好き！", "zh": "亲爱的，我喜欢干杯。 亲爱的，我最喜欢干杯了！"}, {"id": "BAR_TALK_PHASE010_110_000__take2", "src_id": "BAR_TALK_PHASE010_110_000", "rel": "clips/BAR_TALK_PHASE010_110_000__take2.wav", "cat": "multi", "label": "ダーリン。（喜欢干杯 第2声）", "dur": 0.97, "rms_db": -15.7, "ja": "ダーリン。わたしは乾杯が好き。 ダーリン。わたしは乾杯が大好き！", "zh": "亲爱的，我喜欢干杯。 亲爱的，我最喜欢干杯了！"}, {"id": "EVE_END06_000__darling", "src_id": "EVE_END06_000", "rel": "clips/EVE_END06_000__darling.wav", "cat": "exclaim", "label": "ダーリン！？（惊讶）", "dur": 1.1, "rms_db": -14.3, "ja": "え！　ダーリン！？", "zh": "诶！亲爱的？！"}, {"id": "PAST_000_080__darling", "src_id": "PAST_000_080", "rel": "clips/PAST_000_080__darling.wav", "cat": "question", "label": "ダーリン？（上扬疑问）", "dur": 0.65, "rms_db": -18.0, "ja": "そうだよね、ダーリン？", "zh": "对吧，亲爱的？"}, {"id": "BATTLE_DRAW_040__darling", "src_id": "BATTLE_DRAW_040", "rel": "clips/BATTLE_DRAW_040__darling.wav", "cat": "soft", "label": "ダーリン……（撒娇粘人）", "dur": 1.19, "rms_db": -21.1, "ja": "……ダメ。ダメダメダメダメ……。 ……もう一回するからね、ダーリン……。", "zh": "……不行。不行不行不行…… ……必须再陪我玩一局哦，亲爱的……"}, {"id": "BATTLE_TRICK_PUKEYKISS_000__darling", "src_id": "BATTLE_TRICK_PUKEYKISS_000", "rel": "clips/BATTLE_TRICK_PUKEYKISS_000__darling.wav", "cat": "question", "label": "……ダーリン……？（微醺轻唤）", "dur": 0.75, "rms_db": -16.5, "ja": "……ダーリン……？", "zh": "……亲爱的……？"}, {"id": "BAR_F_NEXTBATTLE_PHASE000_020", "src_id": "BAR_F_NEXTBATTLE_PHASE000_020", "rel": "clips/BAR_F_NEXTBATTLE_PHASE000_020.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.97, "rms_db": -15.4, "ja": "ダーリン。乾杯の準備はいい？", "zh": "亲爱的，准备好干杯了吗？"}, {"id": "BAR_F_NEXTBATTLE_PHASE000_070", "src_id": "BAR_F_NEXTBATTLE_PHASE000_070", "rel": "clips/BAR_F_NEXTBATTLE_PHASE000_070.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.87, "rms_db": -24.7, "ja": "ダーリン。地獄のお酒で、 死んじゃうくらいに酔わせてあげる。", "zh": "亲爱的。我要用地狱之酒， 把你灌到醉死过去。"}, {"id": "BAR_F_NEXTBATTLE_PHASE020_000", "src_id": "BAR_F_NEXTBATTLE_PHASE020_000", "rel": "clips/BAR_F_NEXTBATTLE_PHASE020_000.wav", "cat": "soft", "label": "……ダーリン。（低语/迷离）", "dur": 0.96, "rms_db": -15.3, "ja": "……ダーリン。扉の鍵はここにあるよ……。", "zh": "……亲爱的，门的钥匙就在这里哦……"}, {"id": "BAR_F_START000_PHASE000_000", "src_id": "BAR_F_START000_PHASE000_000", "rel": "clips/BAR_F_START000_PHASE000_000.wav", "cat": "soft", "label": "……ダーリン。（低语/迷离）", "dur": 1.05, "rms_db": -13.8, "ja": "……ダーリン。刺激的なラウンドだったね……。 次もたくさん愉しもうね……。", "zh": "……亲爱的，刚才那一轮可真刺激呢…… 下一轮咱们也要玩得尽兴哦……"}, {"id": "BAR_TALK_CHALLENGE_082_010", "src_id": "BAR_TALK_CHALLENGE_082_010", "rel": "clips/BAR_TALK_CHALLENGE_082_010.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.05, "rms_db": -16.4, "ja": "ダーリン。お酒でお腹いっぱいにしてから飲もうね。", "zh": "亲爱的，先用酒把肚子填饱再喝吧。"}, {"id": "BAR_TALK_CHALLENGE_084_000", "src_id": "BAR_TALK_CHALLENGE_084_000", "rel": "clips/BAR_TALK_CHALLENGE_084_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.98, "rms_db": -15.3, "ja": "ダーリン、飲みニケーションって知ってる？", "zh": "亲爱的，你知道“酒桌社交”吗？"}, {"id": "BAR_TALK_CHALLENGE_092_000", "src_id": "BAR_TALK_CHALLENGE_092_000", "rel": "clips/BAR_TALK_CHALLENGE_092_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.07, "rms_db": -18.9, "ja": "ダーリン、わたしたちって相性ぴったりだよね？", "zh": "亲爱的，我们俩简直是天作之合，对吧？"}, {"id": "BAR_TALK_CHALLENGE_093_000", "src_id": "BAR_TALK_CHALLENGE_093_000", "rel": "clips/BAR_TALK_CHALLENGE_093_000.wav", "cat": "exclaim", "label": "ダーリン！（元气/惊讶）", "dur": 1.16, "rms_db": -12.8, "ja": "ダーリン！　わたし、今日はもうダメかもしれない……。", "zh": "亲爱的！我今天可能已经不行了……"}, {"id": "BAR_TALK_CHALLENGE_099_000", "src_id": "BAR_TALK_CHALLENGE_099_000", "rel": "clips/BAR_TALK_CHALLENGE_099_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.02, "rms_db": -14.5, "ja": "ダーリン、わたし、お酒の悪魔を引退したらどうなるのかな？", "zh": "亲爱的，要是我不当酒魔了，会变成什么呢？"}, {"id": "BAR_TALK_CHALLENGE_103_000", "src_id": "BAR_TALK_CHALLENGE_103_000", "rel": "clips/BAR_TALK_CHALLENGE_103_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.2, "rms_db": -14.5, "ja": "ダーリン、乾杯するときにグラスを高く掲げるのって、どうしてだろう？", "zh": "亲爱的，干杯的时候，为什么要把酒杯举得高高的呢？"}, {"id": "BAR_TALK_PHASE000_040_000", "src_id": "BAR_TALK_PHASE000_040_000", "rel": "clips/BAR_TALK_PHASE000_040_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.01, "rms_db": -15.0, "ja": "ダーリン、苦手なお酒はある？", "zh": "亲爱的，你有喝不惯的酒吗？"}, {"id": "BAR_TALK_PHASE000_090_010", "src_id": "BAR_TALK_PHASE000_090_010", "rel": "clips/BAR_TALK_PHASE000_090_010.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.97, "rms_db": -18.4, "ja": "ダーリン、わたしになら飲まれても良いと思わない？", "zh": "不过亲爱的，你不会介意被我喝掉的吧？"}, {"id": "BAR_TALK_PHASE000_110_000__nee", "src_id": "BAR_TALK_PHASE000_110_000", "rel": "clips/BAR_TALK_PHASE000_110_000__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.27, "rms_db": -15.0, "ja": "ねぇ、ダーリン。わたし、気づいちゃった。", "zh": "呐，亲爱的，我发现了一件事。"}, {"id": "BAR_TALK_PHASE000_120_000", "src_id": "BAR_TALK_PHASE000_120_000", "rel": "clips/BAR_TALK_PHASE000_120_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.97, "rms_db": -17.8, "ja": "ダーリン、ハッピーアワーって知ってる？", "zh": "亲爱的，你知道“欢乐时光”吗？"}, {"id": "BAR_TALK_PHASE000_130_000", "src_id": "BAR_TALK_PHASE000_130_000", "rel": "clips/BAR_TALK_PHASE000_130_000.wav", "cat": "exclaim", "label": "ダーリン！（元气/惊讶）", "dur": 1.05, "rms_db": -13.7, "ja": "ダーリン！　お酒って「寝かせる」と美味しくなるんだって。", "zh": "亲爱的！听说只要让酒“睡一觉”，就会变得更好喝呢。"}, {"id": "BAR_TALK_PHASE000_150_010__nee", "src_id": "BAR_TALK_PHASE000_150_010", "rel": "clips/BAR_TALK_PHASE000_150_010__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.67, "rms_db": -14.7, "ja": "……ねぇ、ダーリン。「うぇい」って、いったいなんなの？", "zh": "……呐，亲爱的。“嗨起来”到底是什么意思呀？"}, {"id": "BAR_TALK_PHASE000_160_000", "src_id": "BAR_TALK_PHASE000_160_000", "rel": "clips/BAR_TALK_PHASE000_160_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.86, "rms_db": -16.3, "ja": "ダーリン、ストレートって、正直者のお酒なんだよね？", "zh": "亲爱的，“纯饮”就是不掺任何东西、最实在的酒对吧？"}, {"id": "BAR_TALK_PHASE000_180_000", "src_id": "BAR_TALK_PHASE000_180_000", "rel": "clips/BAR_TALK_PHASE000_180_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.99, "rms_db": -14.3, "ja": "ダーリン。二日酔いって、二日目になるから起こるんだよね？", "zh": "亲爱的，宿醉是到第二天才会发生的吧？"}, {"id": "BAR_TALK_PHASE000_190_000", "src_id": "BAR_TALK_PHASE000_190_000", "rel": "clips/BAR_TALK_PHASE000_190_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.87, "rms_db": -14.6, "ja": "ダーリン、三択問題だよ。 わたしのこと、好き？　大好き？　それとも愛してる？", "zh": "亲爱的，问你三选一的问题。 你是喜欢我呢？最喜欢我呢？还是爱我呢？"}, {"id": "BAR_TALK_PHASE000_210_010__nee", "src_id": "BAR_TALK_PHASE000_210_010", "rel": "clips/BAR_TALK_PHASE000_210_010__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.57, "rms_db": -15.0, "ja": "ねぇ、ダーリン。節度ってどこに売ってるの？", "zh": "呐，亲爱的。“适度”在哪儿有卖的呀？"}, {"id": "BAR_TALK_PHASE000_210_010__only", "src_id": "BAR_TALK_PHASE000_210_010", "rel": "clips/BAR_TALK_PHASE000_210_010__only.wav", "cat": "daily", "label": "ダーリン。（去ねぇ纯版）", "dur": 0.91, "rms_db": -15.3, "ja": "ねぇ、ダーリン。節度ってどこに売ってるの？", "zh": "呐，亲爱的。“适度”在哪儿有卖的呀？"}, {"id": "BAR_TALK_PHASE010_030_000__nee", "src_id": "BAR_TALK_PHASE010_030_000", "rel": "clips/BAR_TALK_PHASE010_030_000__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.35, "rms_db": -15.8, "ja": "ねぇ、ダーリン。わたし、あなたと何度もお別れした夢を見るの。", "zh": "呐，亲爱的。我总是会梦见自己和你一次次道别。"}, {"id": "BAR_TALK_PHASE010_090_010", "src_id": "BAR_TALK_PHASE010_090_010", "rel": "clips/BAR_TALK_PHASE010_090_010.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.0, "rms_db": -17.0, "ja": "ダーリン、ありがとう。 悪魔になってから、ずっと忘れてたよ。こういう時間。", "zh": "亲爱的，谢谢你。 变成恶魔以后，我就一直忘了这样的时光。"}, {"id": "BAR_TALK_PHASE010_140_000", "src_id": "BAR_TALK_PHASE010_140_000", "rel": "clips/BAR_TALK_PHASE010_140_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.89, "rms_db": -14.5, "ja": "ダーリン。わたし、ニンゲンのことは詳しいつもりなんだ。", "zh": "亲爱的，我自认还是很了解人类的。"}, {"id": "BAR_TALK_PHASE010_150_000", "src_id": "BAR_TALK_PHASE010_150_000", "rel": "clips/BAR_TALK_PHASE010_150_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.82, "rms_db": -16.5, "ja": "ダーリン、お酒を飲むと顔が赤くなるニンゲンがいるでしょ？", "zh": "亲爱的，有些人类喝酒会脸红，对吧？"}, {"id": "BAR_TALK_PHASE010_180_000", "src_id": "BAR_TALK_PHASE010_180_000", "rel": "clips/BAR_TALK_PHASE010_180_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.82, "rms_db": -15.2, "ja": "ダーリン、わたし、昔はもっと立派だった気がするの！", "zh": "亲爱的，我觉得，以前的我好像了不起得多呢！"}, {"id": "BAR_TALK_PHASE020_000_000__nee", "src_id": "BAR_TALK_PHASE020_000_000", "rel": "clips/BAR_TALK_PHASE020_000_000__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.41, "rms_db": -17.4, "ja": "ねぇ、ダーリン。無理して生きなくても、 わたしと乾杯できれば、それでいいよね？", "zh": "呐，亲爱的。不用勉强自己活着， 只要能和我干杯，就已经足够了吧？"}, {"id": "BAR_TALK_PHASE020_020_000", "src_id": "BAR_TALK_PHASE020_020_000", "rel": "clips/BAR_TALK_PHASE020_020_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.86, "rms_db": -13.4, "ja": "ダーリン。えらいねって、十分に褒めてもらえてる？", "zh": "亲爱的，有人好好夸奖过你，告诉过你“你很棒”吗？"}, {"id": "BAR_TALK_PHASE020_060_000", "src_id": "BAR_TALK_PHASE020_060_000", "rel": "clips/BAR_TALK_PHASE020_060_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.89, "rms_db": -17.7, "ja": "ダーリン。もし、いつか、わたしのことが嫌いになっても……。", "zh": "亲爱的。就算有一天，你不再喜欢我了……"}, {"id": "BAR_TALK_PHASE030_000_000", "src_id": "BAR_TALK_PHASE030_000_000", "rel": "clips/BAR_TALK_PHASE030_000_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.01, "rms_db": -13.7, "ja": "ダーリン。あなた、もしかして自分が天国に行けるとでも思ってるの？", "zh": "亲爱的，你该不会以为自己能上天堂吧？"}, {"id": "BAR_TALK_PHASE030_030_000", "src_id": "BAR_TALK_PHASE030_030_000", "rel": "clips/BAR_TALK_PHASE030_030_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.98, "rms_db": -14.9, "ja": "ダーリン、恋は盲目って言うでしょ？", "zh": "亲爱的，都说爱情是盲目的，对吧？"}, {"id": "BAR_TALK_PHASE030_060_000", "src_id": "BAR_TALK_PHASE030_060_000", "rel": "clips/BAR_TALK_PHASE030_060_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.01, "rms_db": -19.9, "ja": "ダーリン。わたしからは、逃げられない。", "zh": "亲爱的，你逃不出我的手心。"}, {"id": "BAR_TALK_PHASE030_110_000", "src_id": "BAR_TALK_PHASE030_110_000", "rel": "clips/BAR_TALK_PHASE030_110_000.wav", "cat": "exclaim", "label": "ダーリン！（元气/惊讶）", "dur": 1.07, "rms_db": -13.7, "ja": "ダーリン！　浮気って、どこからが浮気なのかな？", "zh": "亲爱的！到底怎样才算出轨呢？"}, {"id": "BAR_TALK_PHASE030_120_000", "src_id": "BAR_TALK_PHASE030_120_000", "rel": "clips/BAR_TALK_PHASE030_120_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.03, "rms_db": -15.5, "ja": "ダーリン。わたし、今日から心の広い悪魔になるよ。", "zh": "亲爱的，从今天起，我要当个心胸宽广的恶魔。"}, {"id": "BATTLE_B-CHOICE_PHASE000_020", "src_id": "BATTLE_B-CHOICE_PHASE000_020", "rel": "clips/BATTLE_B-CHOICE_PHASE000_020.wav", "cat": "daily", "label": "ダーリン、（当前在用原版）", "dur": 0.74, "rms_db": -18.8, "ja": "ダーリン、選んで。", "zh": "选吧，亲爱的。"}, {"id": "BATTLE_BOTTLE_PHASE000_010", "src_id": "BATTLE_BOTTLE_PHASE000_010", "rel": "clips/BATTLE_BOTTLE_PHASE000_010.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.96, "rms_db": -12.2, "ja": "ダーリン。こういうの、キライ？", "zh": "亲爱的，不喜欢这种吗？"}, {"id": "BATTLE_F-TRICK_COMBO_020", "src_id": "BATTLE_F-TRICK_COMBO_020", "rel": "clips/BATTLE_F-TRICK_COMBO_020.wav", "cat": "exclaim", "label": "ダーリン、（雀跃・贪心一点吧）", "dur": 0.99, "rms_db": -19.8, "ja": "ダーリン、欲張っちゃお！", "zh": "亲爱的，贪心一点吧！"}, {"id": "EPILOGUE_010_000", "src_id": "EPILOGUE_010_000", "rel": "clips/EPILOGUE_010_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.85, "rms_db": -19.4, "ja": "ダーリン。わたし、あなたと乾杯できることが幸せ。", "zh": ""}, {"id": "EVE_022_020", "src_id": "EVE_022_020", "rel": "clips/EVE_022_020.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.06, "rms_db": -13.0, "ja": "ダーリン。おかえり。 もうわたしと、したくなっちゃった？", "zh": "亲爱的，欢迎回来。 已经迫不及待想和我……那个了吗？"}, {"id": "EVE_040_000", "src_id": "EVE_040_000", "rel": "clips/EVE_040_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.91, "rms_db": -16.6, "ja": "ダーリン。わたし、気づいてるよ。 あなたの魂が強く、たくましくなってること。", "zh": "亲爱的，我注意到了哦。 你的灵魂变得越来越强大，越来越坚韧了呢。"}, {"id": "EVE_060_000", "src_id": "EVE_060_000", "rel": "clips/EVE_060_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.13, "rms_db": -16.3, "ja": "ダーリン。続き、したくなっちゃった？ それとも、なにか気になることでもあるの？", "zh": "亲爱的，等不及想要继续了吗？ 还是说，心里有什么顾虑吗？"}, {"id": "EVE_090_040", "src_id": "EVE_090_040", "rel": "clips/EVE_090_040.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.09, "rms_db": -16.9, "ja": "ダーリン、良い夢はみれた？", "zh": "亲爱的，做了个好梦吗？"}, {"id": "EVE_110_030__nee", "src_id": "EVE_110_030", "rel": "clips/EVE_110_030__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.95, "rms_db": -18.6, "ja": "……ねぇ、ダーリン。ほんとうは気づいてるんでしょ？ 現実じゃ、幸せになれないって……。", "zh": "……呐，亲爱的。其实你已经察觉到了吧？ 在现实里，你是没法获得幸福的……"}, {"id": "EVE_120_000", "src_id": "EVE_120_000", "rel": "clips/EVE_120_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.14, "rms_db": -12.7, "ja": "ダーリン。続きする？ それとも――ここから出ていきたいの？", "zh": "亲爱的，还要继续吗？ 还是说——你想离开这里了？"}, {"id": "EVE_200_000", "src_id": "EVE_200_000", "rel": "clips/EVE_200_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.06, "rms_db": -15.4, "ja": "ダーリン。ダメだよ。地獄が消えたら、 あなたが救われる場所がなくなっちゃう。", "zh": "亲爱的，不可以哦。要是地狱消失了， 就没有可以让你获得救赎的地方了。"}, {"id": "EVE_220_010", "src_id": "EVE_220_010", "rel": "clips/EVE_220_010.wav", "cat": "soft", "label": "……ダーリン。（低语/迷离）", "dur": 1.08, "rms_db": -21.6, "ja": "……ダーリン。痩せ我慢でこらえちゃうなんて、 ちょっと、強くなりすぎちゃったね……。", "zh": "……亲爱的居然硬撑着捱过来了， 你变得有点太坚强了呢……"}, {"id": "EVE_240_000", "src_id": "EVE_240_000", "rel": "clips/EVE_240_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.91, "rms_db": -20.9, "ja": "ダーリン。あなたの魂は強くなった。", "zh": "亲爱的，你的灵魂变强了。"}, {"id": "EVE_CHALLENGE_000_000__nee", "src_id": "EVE_CHALLENGE_000_000", "rel": "clips/EVE_CHALLENGE_000_000__nee.wav", "cat": "soft", "label": "ねぇ、ダーリン。", "dur": 1.71, "rms_db": -15.4, "ja": "ねぇ、ダーリン。 ふたりっきりの地獄、気持ちよく楽しみましょ？", "zh": "呐，亲爱的。 在只属于我们两人的地狱里，尽情享受吧？"}, {"id": "EVE_CHALLENGE_000_000__only", "src_id": "EVE_CHALLENGE_000_000", "rel": "clips/EVE_CHALLENGE_000_000__only.wav", "cat": "daily", "label": "ダーリン。（去ねぇ纯版）", "dur": 0.93, "rms_db": -13.9, "ja": "ねぇ、ダーリン。 ふたりっきりの地獄、気持ちよく楽しみましょ？", "zh": "呐，亲爱的。 在只属于我们两人的地狱里，尽情享受吧？"}, {"id": "EVE_END02_010", "src_id": "EVE_END02_010", "rel": "clips/EVE_END02_010.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.23, "rms_db": -13.3, "ja": "ダーリン。無駄だよ。", "zh": "亲爱的，没用的哦。"}, {"id": "EVE_END04_020", "src_id": "EVE_END04_020", "rel": "clips/EVE_END04_020.wav", "cat": "daily", "label": "ダーリン。", "dur": 1.0, "rms_db": -16.9, "ja": "ダーリン。おはようは、乾杯からだよ？", "zh": "亲爱的，早安要从干杯开始哦。"}, {"id": "EVE_END08_040", "src_id": "EVE_END08_040", "rel": "clips/EVE_END08_040.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.99, "rms_db": -18.1, "ja": "ダーリン。あなたのことが、好きだから。", "zh": "亲爱的，因为我最喜欢你了。"}, {"id": "EVE_END09_000", "src_id": "EVE_END09_000", "rel": "clips/EVE_END09_000.wav", "cat": "daily", "label": "ダーリン。", "dur": 0.84, "rms_db": -11.9, "ja": "ダーリン。わたしね。", "zh": "亲爱的。我啊……"}, {"id": "BATTLE_B-CONFIRM_PHASE020_030", "src_id": "BATTLE_B-CONFIRM_PHASE020_030", "rel": "bonus/BATTLE_B-CONFIRM_PHASE020_030.wav", "cat": "bonus", "label": "いぇい！（耶！）", "dur": 0.85, "rms_db": -13.0, "ja": "いぇい！", "zh": "耶！"}, {"id": "BATTLE_CHEERS_PHASE000_000", "src_id": "BATTLE_CHEERS_PHASE000_000", "rel": "bonus/BATTLE_CHEERS_PHASE000_000.wav", "cat": "bonus", "label": "かんぱい。（干杯。）", "dur": 0.95, "rms_db": -13.3, "ja": "かんぱい。", "zh": "干杯。"}, {"id": "BATTLE_B-CONFIRM_PHASE000_020", "src_id": "BATTLE_B-CONFIRM_PHASE000_020", "rel": "bonus/BATTLE_B-CONFIRM_PHASE000_020.wav", "cat": "bonus", "label": "いいね！（不错！）", "dur": 1.06, "rms_db": -13.3, "ja": "いいね！", "zh": "不错！"}, {"id": "BATTLE_B-CONFIRM_PHASE000_030", "src_id": "BATTLE_B-CONFIRM_PHASE000_030", "rel": "bonus/BATTLE_B-CONFIRM_PHASE000_030.wav", "cat": "bonus", "label": "オッケー！（OK！）", "dur": 1.14, "rms_db": -11.5, "ja": "オッケー！", "zh": "OK！"}, {"id": "BATTLE_B-CONFIRM_PHASE020_010", "src_id": "BATTLE_B-CONFIRM_PHASE020_010", "rel": "bonus/BATTLE_B-CONFIRM_PHASE020_010.wav", "cat": "bonus", "label": "いくよ！（来咯！）", "dur": 0.99, "rms_db": -11.7, "ja": "いくよ！", "zh": "来咯！"}, {"id": "BATTLE_B-CONFIRM_PHASE020_000", "src_id": "BATTLE_B-CONFIRM_PHASE020_000", "rel": "bonus/BATTLE_B-CONFIRM_PHASE020_000.wav", "cat": "bonus", "label": "よし！（好！）", "dur": 0.71, "rms_db": -13.9, "ja": "よし！", "zh": "好！"}, {"id": "BATTLE_B-CANCEL_PHASE020_000", "src_id": "BATTLE_B-CANCEL_PHASE020_000", "rel": "bonus/BATTLE_B-CANCEL_PHASE020_000.wav", "cat": "bonus", "label": "ほいほい。（好的好的。）", "dur": 0.84, "rms_db": -14.2, "ja": "ほいほい。", "zh": "好的好的。"}, {"id": "BATTLE_B-CANCEL_PHASE000_010", "src_id": "BATTLE_B-CANCEL_PHASE000_010", "rel": "bonus/BATTLE_B-CANCEL_PHASE000_010.wav", "cat": "bonus", "label": "いーよ？（好的呀？）", "dur": 0.9, "rms_db": -12.5, "ja": "いーよ？", "zh": "好的呀。"}, {"id": "BATTLE_B-CONFIRM_PHASE000_000", "src_id": "BATTLE_B-CONFIRM_PHASE000_000", "rel": "bonus/BATTLE_B-CONFIRM_PHASE000_000.wav", "cat": "bonus", "label": "ふふ。（轻笑）", "dur": 0.45, "rms_db": -13.0, "ja": "ふふ。", "zh": "嘻嘻。"}, {"id": "BATTLE_B-CANCEL_PHASE000_000", "src_id": "BATTLE_B-CANCEL_PHASE000_000", "rel": "bonus/BATTLE_B-CANCEL_PHASE000_000.wav", "cat": "bonus", "label": "ふふふ。（嘻嘻嘻）", "dur": 0.58, "rms_db": -13.7, "ja": "ふふふ。", "zh": "嘻嘻嘻。"}, {"id": "BATTLE_D-LOW_PHASE040_010", "src_id": "BATTLE_D-LOW_PHASE040_010", "rel": "bonus/BATTLE_D-LOW_PHASE040_010.wav", "cat": "bonus", "label": "むー？（唔——？）", "dur": 1.17, "rms_db": -11.9, "ja": "むー？", "zh": "唔——？"}, {"id": "BATTLE_B-CANCEL_PHASE020_010", "src_id": "BATTLE_B-CANCEL_PHASE020_010", "rel": "bonus/BATTLE_B-CANCEL_PHASE020_010.wav", "cat": "bonus", "label": "ふーん？（哦？）", "dur": 1.09, "rms_db": -8.9, "ja": "ふーん？", "zh": "哦？"}, {"id": "BAR_TALK_CHALLENGE_101_010", "src_id": "BAR_TALK_CHALLENGE_101_010", "rel": "bonus/BAR_TALK_CHALLENGE_101_010.wav", "cat": "bonus", "label": "ふぁむ。（梵。）", "dur": 0.89, "rms_db": -14.4, "ja": "ふぁむ。", "zh": "梵。"}];
+const CATS = [["all", "全部"], ["daily", "日常 / 温柔（默认）"], ["exclaim", "元气 / 感叹"], ["multi", "连呼多声"], ["question", "疑问上扬"], ["soft", "撒娇 / ねぇ、ダーリン"], ["bonus", "其他短音效"], ["picked", "已选"]];
+const STORAGE_KEY = 'fanxuner_click_picked_v2';
+let picked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let curCat = 'daily';
+let curPlayingId = null;
+
+const player = document.getElementById('player');
+const grid = document.getElementById('grid');
+const tabs = document.getElementById('tabs');
+const search = document.getElementById('search');
+const cmdPreview = document.getElementById('cmdPreview');
+const toast = document.getElementById('toast');
+
+function savePicked() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...picked]));
+}
+
+function buildCommand() {
+  if (picked.size === 0) {
+    if (curCat === 'all') return 'node extras/click-sound/patch-click-sound.mjs --cat all';
+    if (curCat === 'daily' || curCat === 'picked') return 'node extras/click-sound/patch-click-sound.mjs';
+    return `node extras/click-sound/patch-click-sound.mjs --cat ${curCat}`;
+  }
+  const allCats = ['daily', 'exclaim', 'multi', 'question', 'soft', 'bonus'];
+  for (const c of allCats) {
+    const catIds = ITEMS.filter(x => x.cat === c).map(x => x.id);
+    if (catIds.length === picked.size && catIds.every(id => picked.has(id))) {
+      return c === 'daily'
+        ? 'node extras/click-sound/patch-click-sound.mjs'
+        : `node extras/click-sound/patch-click-sound.mjs --cat ${c}`;
+    }
+  }
+  if (picked.size === ITEMS.length) return 'node extras/click-sound/patch-click-sound.mjs --cat all';
+  return `node extras/click-sound/patch-click-sound.mjs --clips ${[...picked].join(',')}`;
+}
+
+function updateCmd() {
+  cmdPreview.textContent = buildCommand();
+}
+
+function playSrc(src, id) {
+  player.pause();
+  player.src = src;
+  player.currentTime = 0;
+  player.play();
+  curPlayingId = id;
+  document.querySelectorAll('.card.playing').forEach(el => el.classList.remove('playing'));
+  if (id) {
+    const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (card) card.classList.add('playing');
+  }
+}
+
+player.addEventListener('ended', () => {
+  document.querySelectorAll('.card.playing').forEach(el => el.classList.remove('playing'));
+  curPlayingId = null;
+});
+
+document.getElementById('playCurrent').addEventListener('click', () => {
+  playSrc('click-duck.wav', null);
+});
+
+function getVisibleItems() {
+  const q = search.value.trim().toLowerCase();
+  return ITEMS.filter(x => {
+    if (curCat === 'picked' && !picked.has(x.id)) return false;
+    if (curCat !== 'all' && curCat !== 'picked' && x.cat !== curCat) return false;
+    if (q && !(x.id.toLowerCase().includes(q) || x.ja.toLowerCase().includes(q) || x.zh.toLowerCase().includes(q) || x.label.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+document.getElementById('selectVisible').addEventListener('click', () => {
+  for (const x of getVisibleItems()) picked.add(x.id);
+  savePicked();
+  renderAll();
+});
+
+document.getElementById('clearPicked').addEventListener('click', () => {
+  picked.clear();
+  savePicked();
+  renderAll();
+});
+
+document.getElementById('copyCmd').addEventListener('click', async () => {
+  const cmd = buildCommand();
+  try {
+    await navigator.clipboard.writeText(cmd);
+    toast.textContent = '已复制命令';
+    setTimeout(() => { toast.textContent = ''; }, 1800);
+  } catch {
+    prompt('复制以下命令到终端执行：', cmd);
+  }
+});
+
+function renderTabs() {
+  tabs.innerHTML = '';
+  for (const [key, name] of CATS) {
+    const count = key === 'all' ? ITEMS.length
+      : key === 'picked' ? picked.size
+      : ITEMS.filter(x => x.cat === key).length;
+    const btn = document.createElement('button');
+    btn.textContent = `${name} (${count})`;
+    if (key === curCat) btn.classList.add('active');
+    btn.onclick = () => { curCat = key; renderAll(); };
+    tabs.appendChild(btn);
+  }
+}
+
+function renderGrid() {
+  const list = getVisibleItems();
+  grid.innerHTML = '';
+  for (const x of list) {
+    const card = document.createElement('div');
+    card.className = 'card' + (curPlayingId === x.id ? ' playing' : '');
+    card.dataset.id = x.id;
+    card.onclick = (e) => {
+      if (e.target.closest('.pick-btn')) return;
+      playSrc(x.rel, x.id);
+    };
+    const on = picked.has(x.id);
+    card.innerHTML = `
+      <div class="row-top">
+        <span class="label">${x.label}</span>
+        <div class="meta">
+          <span>${x.dur.toFixed(2)}s</span>
+          <button class="pick-btn ${on ? 'on' : ''}" title="加入自选">${on ? '★' : '☆'}</button>
+        </div>
+      </div>
+      <div class="line" title="${x.ja.replace(/"/g, '&quot;')}">${x.ja}</div>
+      <div class="line" style="color:#9e95a3" title="${x.zh.replace(/"/g, '&quot;')}">${x.zh || ''}</div>
+      <div class="id">${x.id}</div>
+    `;
+    card.querySelector('.pick-btn').onclick = () => {
+      if (picked.has(x.id)) picked.delete(x.id); else picked.add(x.id);
+      savePicked();
+      renderAll();
+    };
+    grid.appendChild(card);
+  }
+}
+
+function renderAll() {
+  renderTabs();
+  renderGrid();
+  updateCmd();
+}
+
+search.addEventListener('input', renderGrid);
+renderAll();
+</script>
+</body>
+</html>

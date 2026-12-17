@@ -180,37 +180,93 @@
 ## 进阶与自定义
 
 <details>
-<summary><b>🔊 可选：将点击音效替换为游戏原声「ダーリン」</b></summary>
+<summary><b>🔊 可选：将点击音效替换为游戏原声「ダーリン」（83 条语音池 + 随机轮播）</b></summary>
 
 <br>
 
-`dsh-pet 0.4.14` 的点击音为固定包内资源 `assets/sound/click-duck.wav`（`main-config.jsonc` 仅提供全局 `clickSoundEnabled` 开关，默认 `true`）。本仓库附带了截自游戏语音 `BATTLE_B-CHOICE_PHASE000_020` 开头的替换音频：[extras/click-sound/click-duck.wav](extras/click-sound/click-duck.wav)（0.77 秒，48 kHz 单声道 16-bit）。
+`dsh-pet 0.4.14` 默认只播单条内置音效 `assets/sound/click-duck.wav`（`main-config.jsonc` 仅提供全局 `clickSoundEnabled` 开关，默认 `true`）。本仓库在 `extras/click-sound/` 下附带了从游戏原声切出的 **83 条语音**（70 条各情绪「ダーリン / ねぇ、ダーリン」+ 13 条短语音如干杯/耶/轻笑）、本地试听页与一键随机轮播脚本：
 
-1. 找到**已安装的 `dsh-pet` 包目录**（含 `package.json`，注意不是 `~/.dsh/dsh-pet/` 数据目录）：
-   - DSH 插件：`$DSH_HOME/profiles/<profile>/node_modules/dsh-pet`（Windows 默认为 `%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-pet`）
-   - 独立版 npm 安装：`<dsh-pet 安装目录>/node_modules/dsh-pet`
-2. 备份后**先删除再复制**，避免直接覆盖改写到 pnpm 硬链接：
+- 试听与选词页：[extras/click-sound/audition.html](extras/click-sound/audition.html)（浏览器直接打开即可试听全 83 条、勾选自选组合并一键复制替换命令）
+- 一键随机轮播脚本：[extras/click-sound/patch-click-sound.mjs](extras/click-sound/patch-click-sound.mjs)（默认启用「日常 / 温柔」组 39 条随机不连重；自动备份 `.bak`、断开 pnpm 硬链接、同步更新桌面端 `runtime/electron-helper/sprite.js` 与网页端 `lib/client.js`）
+- 语音目录与索引：[extras/click-sound/clips/](extras/click-sound/clips/)、[extras/click-sound/bonus/](extras/click-sound/bonus/)、[extras/click-sound/index.json](extras/click-sound/index.json)
+
+#### 使用方法（推荐：一键脚本，多条随机轮播）
+
+1. 直接使用默认组（**日常 / 温柔，39 条「ダーリン」**）：
+   ```sh
+   node extras/click-sound/patch-click-sound.mjs
+   ```
+2. 如需自选分类或单条组合，用浏览器打开 [extras/click-sound/audition.html](extras/click-sound/audition.html) 试听勾选并复制命令，或直接按分类运行：
+   ```sh
+   # 可选分类：daily（日常温柔，默认）、exclaim（元气感叹）、multi（连呼多声）、question（疑问上扬）、soft（撒娇/ねぇ）、bonus（其他短音效）、all（全部 83 条）
+   node extras/click-sound/patch-click-sound.mjs --cat daily,exclaim,question
+   # 或指定单条 ID（逗号分隔）：
+   node extras/click-sound/patch-click-sound.mjs --clips PAST_000_080__darling,EVE_END06_000__darling
+   # 其他 profile 或独立版可用 --pkg 指定已安装的 dsh-pet 包目录，支持 --dry-run 预演
+   ```
+3. 确认数据目录中的 `main-config.jsonc` 未将 `clickSoundEnabled` 设为 `false`，重启宿主或 `dsh-pet` 即可生效。
+4. 如需一键还原上游原版单音并清理复制的音频：
+   ```sh
+   node extras/click-sound/patch-click-sound.mjs --restore
+   ```
+5. 升级 `dsh-pet` 会还原上游代码与音效，升级后重新执行第 1 或第 2 步即可。
+
+> **若不想改上游 JS、仅做单音替换**：可任选 `extras/click-sound/` 下的一条 `.wav`（或原单音参考 [click-duck.wav](extras/click-sound/click-duck.wav)），备份并**先删除再复制**覆盖包内 `assets/sound/click-duck.wav`（避免覆写 pnpm 硬链接）。请仅在拥有原版游戏并有权使用的范围内使用上述游戏音频素材。
+
+</details>
+
+<details>
+<summary><b>💬 可选：将上游工具调用气泡台词替换为梵·醺儿人设版</b></summary>
+
+<br>
+
+`dsh-pet 0.4.14` 的「编辑文件 / 搜代码 / 跑命令 / 未知工具」这类工具详情气泡文案写死在上游包源码 [src/host/tool-detail/copy.ts](https://github.com/PC2005-cloud/dsh-pet/blob/v0.4.14/src/host/tool-detail/copy.ts) 及编译产物 `lib/index.js`、`lib/standalone.js`、`lib/app.js` 中，运行时优先级高于角色包的 `workStatusTexts`，无法通过角色包配置覆盖。
+
+本仓库在 `extras/tool-detail/` 下提供了完整的梵·醺儿版 128 条替换台词与零依赖一键替换脚本：
+- 台词对照表：[extras/tool-detail/lines.json](extras/tool-detail/lines.json)（可自行改词后再执行脚本）
+- 跨平台替换脚本：[extras/tool-detail/patch-dsh-pet.mjs](extras/tool-detail/patch-dsh-pet.mjs)（自动先备份 `.bak`、先删后写以断开 pnpm 硬链接、同步更新 `src/host/tool-detail/copy.ts` 与 `lib/index.js` / `lib/standalone.js` / `lib/app.js`）
+
+#### 使用方法（一键脚本）
+
+1. 先预览命中情况（可选，不改文件）：
+   ```sh
+   node extras/tool-detail/patch-dsh-pet.mjs --dry-run
+   ```
+2. 应用替换（默认自动定位 `$DSH_HOME/profiles/web/node_modules/dsh-pet`，Windows 默认 `%USERPROFILE%\.dsh\profiles\web\node_modules\dsh-pet`；如使用其他 profile 或独立版，通过 `--pkg` 指定包目录）：
 
    **Windows PowerShell：**
    ```powershell
-   $pkg = "C:\Users\<user>\.dsh\profiles\web\node_modules\dsh-pet"
-   Copy-Item "$pkg\assets\sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav.bak"
-   Remove-Item "$pkg\assets\sound\click-duck.wav"
-   Copy-Item "<本仓库>\extras\click-sound\click-duck.wav" "$pkg\assets\sound\click-duck.wav"
+   node extras/tool-detail/patch-dsh-pet.mjs
+   # 或显式指定目录：
+   # node extras/tool-detail/patch-dsh-pet.mjs --pkg "C:\Users\<user>\.dsh\profiles\web\node_modules\dsh-pet"
    ```
 
    **Linux / macOS：**
    ```sh
-   pkg="$HOME/.dsh/profiles/web/node_modules/dsh-pet"
-   cp "$pkg/assets/sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav.bak"
-   rm "$pkg/assets/sound/click-duck.wav"
-   cp "<本仓库>/extras/click-sound/click-duck.wav" "$pkg/assets/sound/click-duck.wav"
+   node extras/tool-detail/patch-dsh-pet.mjs
+   # 或显式指定目录：
+   # node extras/tool-detail/patch-dsh-pet.mjs --pkg "$HOME/.dsh/profiles/web/node_modules/dsh-pet"
    ```
 
-3. 确认数据目录中的 `main-config.jsonc` 未将 `clickSoundEnabled` 设为 `false`，重启宿主或 `dsh-pet` 即可生效。
-4. 升级 `dsh-pet` 会还原默认音效，升级后重新执行第 2 步即可。
+3. 重启 DSH 宿主或 `dsh-pet` 即可生效。
+4. 如需一键还原上游原版台词（从首次运行生成的 `.bak` 恢复）：
+   ```sh
+   node extras/tool-detail/patch-dsh-pet.mjs --restore
+   ```
+5. 升级 `dsh-pet` 会还原上游默认文案，升级后重新执行第 2 步即可。
 
-> 音频 SHA-256：`0f7815c14f081fcfd9906b7ba9d7c4bb72a9e06af41c2781e36281fdb64a03f0`。请仅在拥有原版游戏并有权使用的范围内使用。
+> 若偏好手动修改：需同时替换包内 `lib/index.js`、`lib/standalone.js`、`lib/app.js`（以及源码 `src/host/tool-detail/copy.ts`）中 `const FILE_COPY` 到 `SILENT_TOOLS` 之间的字符串字面量，并注意**先备份删除再写入新文件**，避免改写到 pnpm 硬链接。
+
+#### 效果示例（完整 128 条见 [extras/tool-detail/lines.json](extras/tool-detail/lines.json)）
+
+覆盖 12 类内置工具、未知工具兜底、8 组常用 Shell 命令及 17 组 Git 子命令，保留 `{target}` / `{cmd}` 占位符并控制在气泡 `TASK_TEXT_MAX = 40` 上限内，可直接编辑 `lines.json` 自定义后再运行脚本：
+
+| 场景 | 上游原版 | 梵·醺儿版示例 |
+| :--- | :--- | :--- |
+| 读文件 `read` | `翻翻 {target} 看看嘛` | `让我瞅瞅 {target} 里藏了啥～` |
+| 改文件 `edit` | `{target} 得改改啦` | `{target} 这里得调一下味道呢` |
+| 未知工具兜底 | `这工具是干嘛的` | `唔……这是什么新奇小道具呀？` |
+| `git commit` | `代码得保存好才行` | `封存妥当！这份就只属于我们啦` |
 
 </details>
 
