@@ -22,12 +22,23 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const LINES_PATH = join(__dirname, 'lines.json')
 
-const TARGET_FILES = [
+const COPY_FILES = [
   'src/host/tool-detail/copy.ts',
   'lib/index.js',
   'lib/standalone.js',
   'lib/app.js',
 ]
+
+const DETAIL_FILES = [
+  'src/host/tool-detail/detail.ts',
+  'lib/index.js',
+  'lib/standalone.js',
+  'lib/app.js',
+]
+
+const ALL_FILES = [...new Set([...COPY_FILES, ...DETAIL_FILES])]
+const UNKNOWN_START = '/* FANXUNER_UNKNOWN_START */'
+const UNKNOWN_END = '/* FANXUNER_UNKNOWN_END */'
 
 function parseArgs(argv) {
   const opts = { pkg: '', restore: false, dryRun: false, help: false }
@@ -53,7 +64,7 @@ function writeDetached(filePath, content) {
   writeFileSync(filePath, content, 'utf8')
 }
 
-function loadReplacements() {
+function loadSpec() {
   const spec = JSON.parse(readFileSync(LINES_PATH, 'utf8'))
   const pairs = []
   for (const g of spec.groups || []) {
@@ -63,7 +74,25 @@ function loadReplacements() {
   }
   // 长串优先，避免短串误匹配长串子串
   pairs.sort((a, b) => b[0].length - a[0].length)
-  return pairs
+  const unknownToolLines = Array.isArray(spec.unknownToolLines) ? spec.unknownToolLines : []
+  return { pairs, unknownToolLines }
+}
+
+function patchUnknownPool(text, unknownToolLines) {
+  if (!unknownToolLines.length) return { ok: true, changed: false, next: text }
+  const expr = `${UNKNOWN_START}${JSON.stringify(unknownToolLines)}${UNKNOWN_END}`
+  const s = text.indexOf(UNKNOWN_START)
+  const e = text.indexOf(UNKNOWN_END, s >= 0 ? s : 0)
+  if (s >= 0 && e > s) {
+    const next = text.slice(0, s) + expr + text.slice(e + UNKNOWN_END.length)
+    return { ok: true, changed: next !== text, next }
+  }
+  const needle = 'return clip(UNKNOWN_TOOL_LINE);'
+  if (!text.includes(needle)) {
+    return { ok: false, reason: '未定位到 UNKNOWN_TOOL_LINE 调用点' }
+  }
+  const next = text.replace(needle, `return clip(pickLine(${expr}));`)
+  return { ok: true, changed: true, next }
 }
 
 function patchContent(text, pairs, isTs) {
@@ -120,7 +149,7 @@ function main() {
 
   if (opts.restore) {
     let restored = 0
-    for (const rel of TARGET_FILES) {
+    for (const rel of ALL_FILES) {
       const target = join(pkgDir, rel)
       const bak = `${target}.bak`
       if (!existsSync(bak)) {
@@ -134,44 +163,70 @@ function main() {
       console.log(`  [还原] ${rel}${opts.dryRun ? '（dry-run）' : ''}`)
       restored++
     }
-    console.log(restored ? `已还原 ${restored} 个文件，重启 DSH / dsh-pet 生效。` : '没有可还原的备份文件。')
+    console.log(restored ? `已还原 ${restored} 个文件，请重启整个 DSH 宿主进程生效。` : '没有可还原的备份文件。')
     return
   }
 
-  const pairs = loadReplacements()
+  const { pairs, unknownToolLines } = loadSpec()
   let touched = 0
-  for (const rel of TARGET_FILES) {
+  for (const rel of ALL_FILES) {
     const target = join(pkgDir, rel)
     if (!existsSync(target)) {
       console.log(`  [跳过] ${rel}（文件不存在）`)
       continue
     }
-    const raw = readFileSync(target, 'utf8')
-    const res = patchContent(raw, pairs, rel.endsWith('.ts'))
-    if (!res.ok) {
-      console.warn(`  [警告] ${rel}：${res.reason}`)
-      continue
+    let current = readFileSync(target, 'utf8')
+    const notes = []
+    let changed = false
+
+    if (COPY_FILES.includes(rel)) {
+      const res = patchContent(current, pairs, rel.endsWith('.ts'))
+      if (!res.ok) {
+        console.warn(`  [警告] ${rel}：${res.reason}`)
+        continue
+      }
+      if (res.missing.length) {
+        console.warn(`  [提示] ${rel} 有 ${res.missing.length} 条未命中：${res.missing.slice(0, 3).join(' / ')}`)
+      }
+      if (res.replaced > 0) {
+        current = res.next
+        changed = true
+      }
+      notes.push(`文案 新替换 ${res.replaced} / 已有 ${res.alreadyPatched}`)
     }
-    if (res.missing.length) {
-      console.warn(`  [提示] ${rel} 有 ${res.missing.length} 条未命中：${res.missing.slice(0, 3).join(' / ')}`)
+
+    if (DETAIL_FILES.includes(rel)) {
+      const ures = patchUnknownPool(current, unknownToolLines)
+      if (!ures.ok) {
+        console.warn(`  [警告] ${rel}：${ures.reason}`)
+      } else {
+        if (ures.changed) {
+          current = ures.next
+          changed = true
+          notes.push(`未知工具兜底池更新为 ${unknownToolLines.length} 句`)
+        } else {
+          notes.push(`未知工具兜底池已是 ${unknownToolLines.length} 句`)
+        }
+      }
     }
-    if (res.replaced === 0 && res.alreadyPatched === pairs.length) {
-      console.log(`  [已是最新] ${rel}（${res.alreadyPatched}/${pairs.length} 条已替换）`)
+
+    if (!changed) {
+      console.log(`  [已是最新] ${rel}（${notes.join('；')}）`)
       continue
     }
     if (!opts.dryRun) {
       const bak = `${target}.bak`
       if (!existsSync(bak)) copyFileSync(target, bak)
-      writeDetached(target, res.next)
+      writeDetached(target, current)
     }
-    console.log(`  [替换] ${rel}：新替换 ${res.replaced} 条，已有 ${res.alreadyPatched} 条${opts.dryRun ? '（dry-run）' : ''}`)
+    console.log(`  [替换] ${rel}：${notes.join('；')}${opts.dryRun ? '（dry-run）' : ''}`)
     touched++
   }
 
   if (opts.dryRun) {
     console.log('dry-run 预览完成，未修改任何文件。')
   } else if (touched > 0) {
-    console.log(`全部替换完成（共处理 ${touched} 个文件，原文件已备份为 .bak）。请重启 DSH 宿主或 dsh-pet 生效。`)
+    console.log(`全部替换完成（共处理 ${touched} 个文件，原文件已备份为 .bak）。请重启整个 DSH 宿主进程（不只是桌宠窗口）生效。`)
   } else {
     console.log('未产生新改动。')
   }

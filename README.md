@@ -223,8 +223,8 @@
 `dsh-pet 0.4.14` 的「编辑文件 / 搜代码 / 跑命令 / 未知工具」这类工具详情气泡文案写死在上游包源码 [src/host/tool-detail/copy.ts](https://github.com/PC2005-cloud/dsh-pet/blob/v0.4.14/src/host/tool-detail/copy.ts) 及编译产物 `lib/index.js`、`lib/standalone.js`、`lib/app.js` 中，运行时优先级高于角色包的 `workStatusTexts`，无法通过角色包配置覆盖。
 
 本仓库在 `extras/tool-detail/` 下提供了完整的梵·醺儿版 128 条替换台词与零依赖一键替换脚本：
-- 台词对照表：[extras/tool-detail/lines.json](extras/tool-detail/lines.json)（可自行改词后再执行脚本）
-- 跨平台替换脚本：[extras/tool-detail/patch-dsh-pet.mjs](extras/tool-detail/patch-dsh-pet.mjs)（自动先备份 `.bak`、先删后写以断开 pnpm 硬链接、同步更新 `src/host/tool-detail/copy.ts` 与 `lib/index.js` / `lib/standalone.js` / `lib/app.js`）
+- 台词对照表：[extras/tool-detail/lines.json](extras/tool-detail/lines.json)（含 128 条工具/命令台词与 8 句未知工具随机兜底池 `unknownToolLines`，可自行改词后再执行脚本）
+- 跨平台替换脚本：[extras/tool-detail/patch-dsh-pet.mjs](extras/tool-detail/patch-dsh-pet.mjs)（自动备份 `.bak`、先删后写断开 pnpm 硬链接、同步更新 `copy.ts` / `detail.ts` 与 `lib/index.js` / `lib/standalone.js` / `lib/app.js`，并把上游单句未知工具兜底扩展为 8 句随机轮播）
 
 #### 使用方法（一键脚本）
 
@@ -248,7 +248,7 @@
    # node extras/tool-detail/patch-dsh-pet.mjs --pkg "$HOME/.dsh/profiles/web/node_modules/dsh-pet"
    ```
 
-3. 重启 DSH 宿主或 `dsh-pet` 即可生效。
+3. **重启整个 DSH 宿主进程**（仅重启桌宠窗口不够，因为工具文案运行在 DSH 宿主 Node 进程加载的 `lib/index.js` 中）即可生效。
 4. 如需一键还原上游原版台词（从首次运行生成的 `.bak` 恢复）：
    ```sh
    node extras/tool-detail/patch-dsh-pet.mjs --restore
