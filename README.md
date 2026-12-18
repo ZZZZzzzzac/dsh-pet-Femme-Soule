@@ -14,7 +14,8 @@
 [**下载完整角色包 ZIP**](https://github.com/ZZZZzzzzac/dsh-pet-Femme-Soule/archive/refs/heads/main.zip) ·
 [**角色配置**](pet/Femme-Soule-config.json) ·
 [**单宠主配置**](main-config.jsonc) ·
-[**开发素材包**](dev/Femme-Soule-Dev.zip)
+[**开发素材包**](dev/Femme-Soule-Dev.zip) ·
+[**Linux.do**](https://linux.do/)
 
 </div>
 
